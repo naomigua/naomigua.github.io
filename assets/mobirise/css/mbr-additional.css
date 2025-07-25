@@ -910,7 +910,7 @@ a {
   position: relative;
   padding: 0.5rem 0.6rem;
   flex-wrap: nowrap;
-  background: rgba(255, 215, 239, 0.6) !important;
+  background: rgba(255, 215, 239, 0.8) !important;
   left: 0;
   right: 0;
   -webkit-box-pack: justify;
@@ -952,7 +952,7 @@ a {
   transition: .3s all !important;
   min-width: auto;
   background: #ffd7ef;
-  background: rgba(255, 215, 239, 0.6) !important;
+  background: rgba(255, 215, 239, 0.8) !important;
 }
 .cid-tHeG7yune1 .nav-item:focus,
 .cid-tHeG7yune1 .nav-link:focus {
@@ -1279,8 +1279,8 @@ a {
     border-radius: 1.5rem;
     background: #ffd7ef;
     opacity: 1;
-    border-color: rgba(255, 215, 239, 0.6) !important;
-    background: rgba(255, 215, 239, 0.6) !important;
+    border-color: rgba(255, 215, 239, 0.8) !important;
+    background: rgba(255, 215, 239, 0.8) !important;
     backdrop-filter: blur(8px);
   }
   .cid-tHeG7yune1 .navbar-nav .nav-item .nav-link::after {
@@ -1572,7 +1572,7 @@ a {
   position: relative;
   padding: 0.5rem 0.6rem;
   flex-wrap: nowrap;
-  background: rgba(255, 215, 239, 0.6) !important;
+  background: rgba(255, 215, 239, 0.8) !important;
   left: 0;
   right: 0;
   -webkit-box-pack: justify;
@@ -1614,7 +1614,7 @@ a {
   transition: .3s all !important;
   min-width: auto;
   background: #ffd7ef;
-  background: rgba(255, 215, 239, 0.6) !important;
+  background: rgba(255, 215, 239, 0.8) !important;
 }
 .cid-tN5ifCSMVw .nav-item:focus,
 .cid-tN5ifCSMVw .nav-link:focus {
@@ -1941,8 +1941,8 @@ a {
     border-radius: 1.5rem;
     background: #ffd7ef;
     opacity: 1;
-    border-color: rgba(255, 215, 239, 0.6) !important;
-    background: rgba(255, 215, 239, 0.6) !important;
+    border-color: rgba(255, 215, 239, 0.8) !important;
+    background: rgba(255, 215, 239, 0.8) !important;
     backdrop-filter: blur(8px);
   }
   .cid-tN5ifCSMVw .navbar-nav .nav-item .nav-link::after {
@@ -2053,6 +2053,71 @@ a {
 .cid-tN3Xpq5UH1 .mbr-section-btn {
   text-align: left;
   color: #ffffff;
+}
+.cid-tN4a96qQlg {
+  padding-top: 6rem;
+  padding-bottom: 6rem;
+  background-color: #edefeb;
+}
+.cid-tN4a96qQlg .mbr-fallback-image.disabled {
+  display: none;
+}
+.cid-tN4a96qQlg .mbr-fallback-image {
+  display: block;
+  background-size: cover;
+  background-position: center center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+}
+.cid-tN4a96qQlg .item-mb {
+  margin-bottom: 2rem;
+}
+@media (max-width: 767px) {
+  .cid-tN4a96qQlg .item-mb {
+    margin-bottom: 1rem;
+  }
+}
+.cid-tN4a96qQlg .item-wrapper {
+  background: #ffffff;
+  padding: 2.25rem;
+}
+@media (max-width: 767px) {
+  .cid-tN4a96qQlg .item-wrapper {
+    padding: 2rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+}
+.cid-tN4a96qQlg .mbr-iconfont {
+  display: inline-flex;
+  font-size: 3rem;
+  color: #d70081;
+  margin-bottom: 1rem;
+  width: 80px;
+  justify-content: center;
+  align-items: center;
+  background: #ffd7ef;
+  height: 80px;
+  border-radius: 50%;
+}
+.cid-tN4a96qQlg .mbr-section-title {
+  color: #d70081;
+}
+.cid-tN4a96qQlg .mbr-section-subtitle {
+  color: #232323;
+  text-align: left;
+}
+.cid-tN4a96qQlg .card-box {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.cid-tN4a96qQlg .card-box .item-footer {
+  margin-top: auto;
+}
+.cid-tN4a96qQlg .mbr-section-subtitle DIV {
+  text-align: left;
 }
 .cid-tNa8080tQg {
   padding-top: 6rem;
@@ -2183,15 +2248,15 @@ a {
 .cid-tNa8080tQg .mbr-role3 {
   color: #ffffff;
 }
-.cid-tN4a96qQlg {
+.cid-uRXa7qy2IA {
   padding-top: 6rem;
   padding-bottom: 6rem;
   background-color: #edefeb;
 }
-.cid-tN4a96qQlg .mbr-fallback-image.disabled {
+.cid-uRXa7qy2IA .mbr-fallback-image.disabled {
   display: none;
 }
-.cid-tN4a96qQlg .mbr-fallback-image {
+.cid-uRXa7qy2IA .mbr-fallback-image {
   display: block;
   background-size: cover;
   background-position: center center;
@@ -2200,25 +2265,25 @@ a {
   position: absolute;
   top: 0;
 }
-.cid-tN4a96qQlg .item-mb {
+.cid-uRXa7qy2IA .item-mb {
   margin-bottom: 2rem;
 }
 @media (max-width: 767px) {
-  .cid-tN4a96qQlg .item-mb {
+  .cid-uRXa7qy2IA .item-mb {
     margin-bottom: 1rem;
   }
 }
-.cid-tN4a96qQlg .item-wrapper {
+.cid-uRXa7qy2IA .item-wrapper {
   background: #ffffff;
   padding: 2.25rem;
 }
 @media (max-width: 767px) {
-  .cid-tN4a96qQlg .item-wrapper {
+  .cid-uRXa7qy2IA .item-wrapper {
     padding: 2rem 1.5rem;
     margin-bottom: 1rem;
   }
 }
-.cid-tN4a96qQlg .mbr-iconfont {
+.cid-uRXa7qy2IA .mbr-iconfont {
   display: inline-flex;
   font-size: 3rem;
   color: #d70081;
@@ -2230,22 +2295,22 @@ a {
   height: 80px;
   border-radius: 50%;
 }
-.cid-tN4a96qQlg .mbr-section-title {
+.cid-uRXa7qy2IA .mbr-section-title {
   color: #d70081;
 }
-.cid-tN4a96qQlg .mbr-section-subtitle {
+.cid-uRXa7qy2IA .mbr-section-subtitle {
   color: #232323;
   text-align: left;
 }
-.cid-tN4a96qQlg .card-box {
+.cid-uRXa7qy2IA .card-box {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
-.cid-tN4a96qQlg .card-box .item-footer {
+.cid-uRXa7qy2IA .card-box .item-footer {
   margin-top: auto;
 }
-.cid-tN4a96qQlg .mbr-section-subtitle DIV {
+.cid-uRXa7qy2IA .mbr-section-subtitle DIV {
   text-align: left;
 }
 .cid-tN4ib5i0g9 {
@@ -2597,7 +2662,7 @@ a {
   position: relative;
   padding: 0.5rem 0.6rem;
   flex-wrap: nowrap;
-  background: rgba(255, 215, 239, 0.6) !important;
+  background: rgba(255, 215, 239, 0.8) !important;
   left: 0;
   right: 0;
   -webkit-box-pack: justify;
@@ -2639,7 +2704,7 @@ a {
   transition: .3s all !important;
   min-width: auto;
   background: #ffd7ef;
-  background: rgba(255, 215, 239, 0.6) !important;
+  background: rgba(255, 215, 239, 0.8) !important;
 }
 .cid-tN4fJZh9mM .nav-item:focus,
 .cid-tN4fJZh9mM .nav-link:focus {
@@ -2966,8 +3031,8 @@ a {
     border-radius: 1.5rem;
     background: #ffd7ef;
     opacity: 1;
-    border-color: rgba(255, 215, 239, 0.6) !important;
-    background: rgba(255, 215, 239, 0.6) !important;
+    border-color: rgba(255, 215, 239, 0.8) !important;
+    background: rgba(255, 215, 239, 0.8) !important;
     backdrop-filter: blur(8px);
   }
   .cid-tN4fJZh9mM .navbar-nav .nav-item .nav-link::after {
