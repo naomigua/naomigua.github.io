@@ -1,0 +1,169 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grand Hôtel Moustache • Le collier Sardine</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#492439;font:16px Georgia,serif;color:#fff4d7;overflow:hidden;touch-action:none;user-select:none}canvas{display:block;width:100vw;height:100vh;height:100dvh}header,footer{position:fixed;left:10px;right:10px;display:flex;align-items:center;gap:7px;pointer-events:none}header{top:10px}footer{bottom:22px;justify-content:space-between}button,#stick{pointer-events:auto;cursor:pointer;touch-action:none}button,header div{font: bold 14px Georgia;padding:12px;border:1px solid #deb17a;border-radius:12px;background:#fff0d4;color:#642b43;box-shadow:0 3px 0 #57283d55}header div{background:#402138f5;color:#fff4d7;font-weight:400;margin-right:auto;padding:10px 13px}small{display:block;letter-spacing:1.5px;font: bold 10px Arial;letter-spacing:1.5px;color:#edc58b;margin-bottom:4px}#act{background:#783454;color:#fff5d8;border:2px solid #ffdb95;padding:15px 18px;border-radius:32px;max-width:54%}#stick{width:102px;height:102px;border:2px solid #fff3daaa;background:#45213c42;border-radius:50%;box-shadow:inset 0 0 0 6px #fff2dd26;display:grid;place-items:center}#knob{width:48px;height:48px;border-radius:50%;background:#fff0d4ea;border:3px solid #bd8062;display:grid;place-items:center;color:#8e4053;font-size:22px}aside{position:fixed;bottom:2px;left:0;right:0;text-align:center;font:11px Arial;text-shadow:0 1px 3px #29182f;pointer-events:none}dialog{background:#fff1d8;color:#552a3e;width:min(90%,395px);padding:24px;border:2px solid #a36950;outline:1px solid #c38c62;outline-offset:-8px;border-radius:12px;box-shadow:0 15px 45px #35182f55;text-align:center}dialog::backdrop{background:#32162d80;backdrop-filter:blur(2px)}dialog small{color:#9e5863}h2{font-weight:normal;margin:9px 0}p{line-height:1.45}dialog button{background:#28665e;color:#fff2d6;margin:4px;border:0;border-radius:7px}b{color:#87334b}#ico{font-size:32px;margin-bottom:9px}@media(max-height:500px){#stick{width:80px;height:80px}header{top:3px}header div,button{padding:7px}footer{bottom:14px}dialog{padding:14px}p{margin:6px}#ico{display:none}}
+</style>
+<canvas id="world"></canvas><header><div><small>GRAND HÔTEL MOUSTACHE</small><span id="task"></span></div><button id="book"></button><button id="reset" aria-label="Recommencer">↻</button></header>
+<footer><div id="stick"><div id="knob">✦</div></div><button id="act"></button></footer><aside>Touche le sol pour marcher · Flèches ou ZQSD · E pour agir</aside>
+<dialog id="paper"><div id="ico"></div><small id="who"></small><h2 id="title"></h2><p id="copy"></p><div id="buttons"></div></dialog>
+<script>
+const $=s=>document.getElementById(s),cv=$('world'),c=cv.getContext('2d'),dlg=$('paper'),C='#ffedc8',G='#edb963',B='#75314b',K='#422538',M='#37786c';
+let W,H,S,D,X,Y,T=0,last=0,px,pz,face,step=0,walking=false,keys={},jx=0,jz=0,path=[],goal=-1,stage,clues,win,wrong,hits=[],spark=[];
+const F=[[0,102,125,44],[-300,265,68,48],[300,265,68,48],[-260,510,51,35],[0,550,51,35],[260,510,51,35]],stops=[[0,190],[-300,350],[300,350],[-260,430],[0,470],[260,430]],names=['Réception','Registre','Pâtisserie','Valise A','Valise B','Valise C'],colors=['bordeaux','vert menthe','bordeaux'],marks=['étoile','étoile','lune'];
+function size(){W=cv.clientWidth;H=cv.clientHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;S=Math.min(W/535,H/745);if(W>700)S=Math.min(W/940,H/715)}
+size();onresize=size;
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),P=(x,z,h=0)=>{let f=1300/(1600-z);return [(x-X)*f,397+(z-300)*.64*f-h*f-Y]};
+function at(x,z,h,fn){c.save();c.translate(...P(x,z,h));let f=1300/(1600-z);c.scale(f,f);fn();c.restore()}
+function fill(col){c.fillStyle=col;c.fill()}
+function r(x,y,w,h,col,b=0){c.beginPath();c.roundRect(x,y,w,h,b);fill(col)}
+function o(x,y,w,h,col){c.beginPath();c.ellipse(x,y,w,h,0,0,7);fill(col)}
+function poly(pts,col){c.beginPath();pts.forEach(v=>c.lineTo(...v));c.closePath();fill(col)}
+function line(x,y,a,b,col,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function txt(s,x,y,n,col=K){c.font='bold '+n+'px Georgia';c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)}
+function star(x,y,n,col,k=5){let v=[];for(let i=0;i<2*k;i++){let a=i*Math.PI/k,d=i%2?n*.46:n;v.push([x+d*Math.sin(a),y-d*Math.cos(a)])}poly(v,col)}
+function plane(x,z,w,d,col,h=0){poly([P(x,z,h),P(x+w,z,h),P(x+w,z+d,h),P(x,z+d,h)],col)}
+function box(x,z,w,d,h,col,top,side,b=0){let a=x-w/2,e=x+w/2,q=z-d/2,u=z+d/2,l=X<x?a:e;
+poly([P(l,q,b),P(l,u,b),P(l,u,h+b),P(l,q,h+b)],side);
+poly([P(a,u,b),P(e,u,b),P(e,u,h+b),P(a,u,h+b)],col);plane(a,q,w,d,top,h+b)}
+function shadow(x,z,w,d){at(x,z,0,()=>o(0,0,w,d,'#49213940'))}
+function room(){
+r(-2000,-1200,4000,3000,'#cf8288');
+at(0,0,0,()=>{
+r(-480,-650,960,650,'#efb3a5');for(let i=-480;i<480;i+=22)r(i,-650,8,650,'#e8a39c');
+r(-480,-78,960,78,'#b95d70');r(-480,-84,960,7,C);r(-480,-10,960,10,B);
+for(let x=-475;x<460;x+=64){r(x,-65,56,47,'#d78486',3);r(x+5,-60,46,37,'#b95d70')}
+for(let x of [-340,340]){
+r(x-83,-236,166,224,'#a34f64',[80,80,0,0]);r(x-74,-226,148,214,C,[72,72,0,0]);r(x-65,-215,130,203,'#abd4c7',[64,64,0,0]);
+r(x-4,-214,8,202,C);r(x-65,-145,130,7,C);
+for(let s of [-1,1]){c.save();c.translate(x,0);c.scale(s,1);poly([[0,-220],[74,-226],[78,-9],[45,-9],[58,-108],[35,-150]],'#9f3b55');poly([[37,-211],[65,-218],[68,-12],[56,-12],[64,-105]],'#c55769');r(49,-117,28,8,G,2);c.restore()}
+r(x-86,-15,172,13,C,3)}
+r(-184,-230,368,218,B,10);r(-178,-224,356,206,'#dc9c7d',6);r(-170,-216,340,193,'#245d59',4);
+for(let i=-3;i<=3;i++)for(let j=0;j<3;j++){let x=i*44,y=-132+j*32;r(x-18,y,36,26,'#1b4a49',2);r(x-14,y+3,28,20,'#347068',2);o(x,y+7,2.4,2.4,G);line(x,y+7,x,y+18,G,2);line(x,y+16,x+4,y+16,G,2)}
+txt('G R A N D   H Ô T E L',0,-194,12,C);txt('Moustache',0,-165,31,G);
+for(let x of [-216,216]){r(x-2,-165,4,50,B);o(x,-116,8,8,G);o(x,-167,17,22,C);o(x,-167,10,16,'#fff9e0');r(x-12,-148,24,5,G,3)}
+});
+for(let j=0;j<12;j++)for(let i=-8;i<8;i++){let x=i*60,z=j*60;plane(x,z,60.5,60.5,(i+j)%2?'#f1d8b7':'#e6bca5')}
+for(let j=1;j<12;j++)for(let i=-7;i<8;i++){let x=i*60,z=j*60;poly([P(x-6,z),P(x,z-6),P(x+6,z),P(x,z+6)],'#9f605d')}
+plane(-182,90,364,606,B);plane(-173,90,346,606,G);plane(-167,90,334,606,'#a7485d');plane(-149,90,298,606,'#b55264');
+for(let x of [-158,158])for(let z=110;z<685;z+=26)poly([P(x-5,z),P(x,z-8),P(x+5,z),P(x,z+8)],G);
+for(let z=205;z<680;z+=84)at(0,z,0,()=>{c.scale(1,.6);star(0,0,33,'#c66a71',8);star(0,0,17,'#d68b79',8)});
+for(let x of [-415,415])at(x,68,0,()=>{for(let i=-4;i<=4;i++){c.save();c.translate(0,-33);c.rotate(i*.31);o(0,-51,12,43,i%2?M:'#639077');line(0,0,0,-88,'#a2b47d');c.restore()}poly([[-26,-37],[26,-37],[18,0],[-18,0]],'#b86b51');r(-29,-42,58,12,'#e7a66e',3);r(-20,-14,40,5,G)});
+}
+function desk(){
+shadow(0,120,160,40);
+at(0,97,48,()=>{
+c.translate(0,Math.sin(T*2.7)*1.5);o(0,-30,34,32,B);r(-28,-48,56,36,'#95425b',8);
+for(let s of [-1,1])poly([[32*s,-70],[35*s,-99],[10*s,-82]],K);
+o(0,-64,36,30,K);o(0,-53,23,16,'#ffdfb4');
+for(let s of [-1,1]){o(s*15,-68,7,Math.sin(T*2)>.98?1:6,'#d6ce81');o(s*15,-68,2,5,K);o(s*14,-70,1.4,1.4,'white');
+for(let i=0;i<3;i++)line(s*11,-53+i*3,s*46,-57+i*6,C,1.3);
+c.beginPath();c.moveTo(0,-51);c.quadraticCurveTo(s*21,-38,s*29,-56);c.quadraticCurveTo(s*18,-48,0,-51);fill('#231c2b');
+poly([[14*s,-39],[0,-32],[14*s,-25]],G)}
+poly([[-5,-58],[5,-58],[0,-53]],'#cb7676');r(-25,-109,50,21,B,7);r(-26,-95,52,5,G);star(0,-102,6,G)});
+box(0,110,250,72,56,'#8a4051','#e4a77b','#5e2e42');
+at(0,146,0,()=>{for(let x of [-81,0,81]){r(x-37,-47,74,40,'#d08b75',3);r(x-33,-43,66,32,'#9e5260',2);star(x,-27,8,G,4)}r(-125,-6,250,6,'#653146')});
+box(0,110,266,82,7,'#a97953','#ffe4ae','#c88f65',56);
+at(-82,130,63,()=>{r(-18,-5,36,5,K,2);o(0,-9,14,9,G);o(0,-17,3,3,K)});
+at(78,128,63,()=>{r(-33,-22,66,22,B,3);txt('RÉCEPTION',0,-11,9,C)})}
+function table(i){
+let [x,z]=F[i];shadow(x,z+12,85,38);box(x,z,115,75,53,M,'#6d9c82','#28584e');
+at(x,z+38,0,()=>{r(-51,-45,102,37,'#286154',3);r(-45,-40,90,27,'#467c6c',3);o(0,-27,4,4,G)});
+box(x,z,140,96,7,'#bd835c','#ffe0a6','#be7c54',53);
+at(x,z,60,()=>{if(i===1){c.rotate(-.08);r(-49,-26,98,51,B,4);
+for(let a of [-45,2]){r(a,-23,43,43,C,3);for(let j=0;j<5;j++)line(a+6,-15+j*7,a+36,-15+j*7,'#b18473',1.4)}
+r(10,-22,5,51,'#c0484c')}else{o(0,3,52,16,'#e8f4e3');o(0,0,43,12,'#91b3a4');
+for(let j=-1;j<2;j++){let a=j*25,b=j?-12:-29;r(a-13,b-12,26,23,'#d2818f',4);r(a-13,b-4,26,5,C);o(a,b-11,13,6,'#fff2d0');o(a,b-18,5,5,'#a42c44')}
+c.beginPath();c.arc(0,-7,47,Math.PI,0);c.strokeStyle='#fff6e2';c.lineWidth=2;c.stroke();o(0,-59,5,6,G)}})}
+function bag(i){let [x,z]=F[i],j=i-3,col=j===1?M:'#92394f';shadow(x,z+6,63,25);
+box(x,z,100,60,54,col,j===1?'#71ad98':'#c15b6a',j===1?'#214f4b':'#67293e');
+at(x,z+30,0,()=>{for(let s of [-1,1]){r(s*31-4,-54,8,54,'#e0ae78');r(s*31-5,-34,10,8,G);o(s*40,-2,5,5,K)}
+r(-18,-41,36,28,'#f1d5a5',4);if(j<2)star(0,-27,11,B);else{o(0,-27,10,10,B);o(4,-30,8,9,'#f1d5a5')}txt('ABC'[j],0,-6,10,C)});
+at(x,z,54,()=>{r(-18,-12,36,12,K,5);r(-13,-8,26,8,col,2);if(stage===3&&j===win){r(-47,-58,94,55,col,5);r(-40,-51,80,42,'#f0b5ac',4);o(-2,-30,24,11,C);poly([[15,-30],[33,-42],[33,-18]],G);o(-13,-33,2,2,K)}})}
+function nui(){
+shadow(px,pz,24,10);at(px,pz,0,()=>{let a=walking?Math.sin(step):0,hair='#352437',skin='#bd7752';
+c.translate(0,-Math.abs(a)*3);
+for(let s of [-1,1]){let up=Math.max(0,a*s)*9;r(s*9-6,-30-up,12,26,'#57867e',5);r(s*9-8,-10-up,18,11,B,5);r(s*9-8,-4-up,18,5,C,3)}
+for(let i=0;i<9;i++)o(-face*22+Math.cos(i*2.4)*9,-81+a*2+Math.sin(i*2.4)*12+i,10,11,hair);
+for(let s of [-1,1]){c.save();c.translate(s*18,-54);c.rotate(s*.18+a*s*.27);r(-7,0,14,29,'#c99a61',7);o(0,28,6,6,skin);c.restore()}
+poly([[-17,-61],[17,-61],[24,-22],[-24,-22]],'#dca969');
+for(let i=0;i<16;i++)o((i%4-1.5)*9+Math.sin(i*3)*2,-51+Math.floor(i/4)*8,2.6,2.2,i%3?'#684439':'#93603f');
+r(-21,-63,42,12,'#a63753',6);r(-7,-57,10,24,'#a63753',3);r(-5,-38,7,3,G);
+c.translate(0,-77+Math.sin(T*3)*.65);o(0,-2,27,27,hair);
+if(face){o(0,3,23,22,skin);for(let s of [-1,1]){o(23*s,5,4,6,skin);o(s*9+face*2,4,3.3,Math.sin(T*2.4)>.985?.6:4,K);o(s*9+face*2-1,2.5,1.1,1.2,'white');o(s*14,10,4,2,'#d68a74')}
+c.beginPath();c.moveTo(-7,12);c.quadraticCurveTo(0,20,7,12);fill('#713839');r(-4,13,3,2,C);r(2,13,3,2,C);
+for(let i=0;i<11;i++){let u=i*Math.PI/10;o(23*Math.cos(u),-18*Math.sin(u)-4,6,7,hair)}}
+else for(let i=0;i<12;i++){let u=i*Math.PI/6;o(21*Math.cos(u),20*Math.sin(u),7,8,hair)}
+star(19,-16,7,'#f7d45c');star(24,-7,4,'#f7d45c')})}
+function markers(){hits=[];F.forEach(([x,z,w],i)=>{
+let [a,b]=P(x,z,[188,111,138,99,99,99][i]),active=stage===0?i===0:stage===1?(i===1&&!clues[0]||i===2&&!clues[1]):stage===2&&i>2;
+let done=i===0&&stage>0||i>0&&i<3&&clues[i-1]||i>=3&&wrong.includes(i-3);
+let rad=Math.max(15,13/S);if(active)b+=Math.sin(T*3+i)*3;
+if(i<3||stage===2){o(a,b,rad+2,rad+2,C);o(a,b,rad,rad,done?M:active?'#993954':'#724558');txt(done?'✓':i>2?'ABC'[i-3]:active?'!':'?',a,b+1,rad*1.25,C)}
+hits.push({a,b,end:P(x,z+F[i][3])[1],w:w*1300/(1600-z),i})})}
+function near(){let best=-1,d=66;F.forEach(([x,z,w,h],i)=>{let l=Math.hypot(Math.max(0,Math.abs(px-x)-w),Math.max(0,Math.abs(pz-z)-h));if(l<d){best=i;d=l}});return best}
+function valid(x,z){return Math.abs(x)<=405&&z>=55&&z<=615&&F.every(([a,b,w,h])=>Math.abs(a-x)>w+18||Math.abs(b-z)>h+18)}
+function route(x,z,id=-1){
+let gx=Math.round(clamp(x,-400,400)/10)*10,gz=Math.round(clamp(z,60,610)/10)*10;
+let start={x:Math.round(px/10)*10,z:Math.round(pz/10)*10},q=[start],seen=new Set([start.x+','+start.z]),best=start,dist=Infinity;
+for(let u of q){let d=(u.x-gx)**2+(u.z-gz)**2;if(d<dist){best=u;dist=d}if(!d)break;
+for(let [a,b] of [[10,0],[-10,0],[0,10],[0,-10]]){let x=u.x+a,z=u.z+b,k=x+','+z;if(valid(x,z)&&!seen.has(k)){seen.add(k);q.push({x,z,parent:u})}}}
+path=[];while(best.parent){path.push(best);best=best.parent}path.reverse();goal=id;
+if(!path.length&&id>=0){goal=-1;interact(id)}}
+function hide(){dlg.close();ui()}
+function go(i){hide();route(...stops[i],i)}
+function center(){jx=jz=0;$('knob').style.transform='none'}
+function dialog(icon,who,title,msg,actions){
+keys={};center();path=[];goal=-1;walking=false;
+$('ico').textContent=icon;$('who').textContent=who;$('title').textContent=title;$('copy').innerHTML=msg;$('buttons').replaceChildren();
+for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$('buttons').append(b)}
+if(!dlg.open)dlg.showModal();ui()}
+function clue(i){return i===0?'Le registre indique une valise <b>'+colors[win]+'</b>.':'La pâtissière a dessiné une <b>'+marks[win]+'</b> sur l’étiquette.'}
+function interact(i){
+if(stage===3)return victory();
+if(!i){
+if(!stage){stage=1;dialog('🐈‍⬛','MONSIEUR MOUSTACHE • CONCIERGE','Bienvenue, détective Nui !','Le collier Sardine a disparu. Une cliente l’a rangé dans une valise par erreur !<br><br>Consulte le <b>registre à gauche</b> et interroge la <b>pâtissière à droite</b>. Le gala commence bientôt.',[['Je mène l’enquête',hide]])}
+else dialog('🐈‍⬛','LA RÉCEPTION','Alors, détective ?',stage===1?'Il nous manque encore un indice. Le registre et la pâtisserie devraient t’aider.':'Compare les deux indices avec les valises. La couleur et le symbole doivent correspondre.',[['Compris',hide],['Mon carnet',book]])}
+else if(!stage)dialog('✉','AVANT DE COMMENCER','Une mission t’attend','Va d’abord voir Monsieur Moustache à la réception.',[['À la réception',()=>go(0)],['Explorer',hide]]);
+else if(i<3){clues[i-1]=true;if(clues.every(Boolean))stage=2;
+dialog(i===1?'📖':'🍰',i===1?'REGISTRE DES BAGAGES':'TÉMOIGNAGE DE LA PÂTISSIÈRE',i===1?'Une note à l’encre bleue':'Un détail sur la valise',clue(i-1)+'<br><br>'+(stage===2?'Tu as les deux indices ! Examine les trois valises au sud du hall.':'Indice ajouté à ton carnet.'),[['Continuer',hide],['Mon carnet',book]])}
+else if(stage<2)dialog('🔒','CONSIGNE',names[i],'Tu dois réunir les deux indices avant d’ouvrir les bagages.',[['D’accord',hide],['Mon carnet',book]]);
+else{let j=i-3;dialog('🧳','CONSIGNE • BAGAGES',names[i],'Couleur : <b>'+colors[j]+'</b><br>Symbole : <b>'+marks[j]+'</b><br><br>Est-ce ici que se cache le collier ?',[['Ouvrir',()=>{
+if(j===win){stage=3;hide();spark=Array.from({length:85},(_,k)=>({x:Math.random()*W,y:-Math.random()*H,v:70+Math.random()*180,k}));setTimeout(()=>{if(stage===3&&!dlg.open)victory()},950)}
+else{if(!wrong.includes(j))wrong.push(j);dialog('🧦','FAUSSE PISTE','Des chaussettes !','Seulement trois paires de chaussettes et un peigne à moustaches. Relis tes indices.',[['Réessayer',hide],['Carnet',book]])}}],['Laisser fermée',hide]])}}
+function victory(){dialog('🐟','AFFAIRE CLASSÉE • GRAND HÔTEL MOUSTACHE','Bravo, Nui !','Tu as retrouvé le collier Sardine dans la valise '+ 'ABC'[win]+'.<br><br>Le gala peut commencer !<br><br><b>'+(wrong.length?'Fausses pistes explorées : '+wrong.length:'Déduction parfaite, du premier coup.')+'</b>',[['Nouvelle enquête',start],['Explorer le hall',hide]])}
+function book(){let buttons=[['Retour',hide]];
+for(let i=0;i<6;i++)if(stage===0&&i===0||stage===1&&i>0&&i<3&&!clues[i-1]||stage===2&&i>2)buttons.push([names[i],()=>go(i)]);
+dialog('✎','CARNET DE NUI','Le collier Sardine',(clues[0]?clue(0):'① Examiner le registre.')+'<br><br>'+(clues[1]?clue(1):'② Visiter la pâtisserie.')+'<br><br>'+(stage===3?'✓ Collier retrouvé !':'Choisis une destination pour t’y rendre.'),buttons)}
+function ui(){
+$('task').textContent=['Va voir le concierge','Trouve les deux indices','Retrouve la bonne valise','Le collier est retrouvé !'][stage];
+$('book').textContent='Carnet '+clues.filter(Boolean).length+'/2';
+let i=near();$('act').textContent=stage===3?'Résultat':i>=0?['Parler','Lire le registre','Interroger','Examiner A','Examiner B','Examiner C'][i]:stage===2?'Mes indices':!stage?'Aller à l’accueil':!clues[0]?'Aller au registre':'Aller à la pâtisserie'}
+function action(){if(dlg.open)return;if(stage===3)return victory();let i=near();if(i>=0)interact(i);else if(stage===2)book();else go(!stage?0:clues[0]?2:1)}
+function start(){stage=0;clues=[false,false];win=Math.floor(Math.random()*3);wrong=[];path=[];goal=-1;px=X=Y=0;pz=360;face=1;spark=[];keys={};center();hide()}
+$('act').onclick=action;$('book').onclick=book;$('reset').onclick=()=>dialog('↻','NOUVELLE PARTIE','Recommencer ?','Les indices seront redistribués.',[['Oui',start],['Annuler',hide]]);
+const stick=$('stick');
+function drag(e){let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,d=Math.max(32,Math.hypot(x,z));jx=x/d;jz=z/d;$('knob').style.transform='translate('+jx*28+'px,'+jz*28+'px)';path=[];goal=-1}
+stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);drag(e)};
+stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))drag(e)};
+stick.onlostpointercapture=stick.onpointercancel=center;
+cv.onpointerdown=e=>{let x=(e.clientX-W/2)/S,y=(e.clientY-H/2)/S+365;
+for(let h of hits.slice().reverse())if(Math.abs(x-h.a)<h.w+14&&y>h.b-27&&y<h.end+15)return go(h.i);
+let v=y-397+Y,z=(1600*v+249600)/(832+v);route(X+x*(1600-z)/1300,z)};
+onkeydown=e=>{if(dlg.open)return;let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','z','q','s','d','a','w','e',' '].includes(k)){e.preventDefault();if(k==='e'||k===' '){if(!e.repeat)action();return}keys[k]=true;path=[];goal=-1}};
+onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>{keys={};center()};
+function move(dt){
+let x=jx+Number(!!(keys.arrowright||keys.d))-Number(!!(keys.arrowleft||keys.q||keys.a)),z=jz+Number(!!(keys.arrowdown||keys.s))-Number(!!(keys.arrowup||keys.z||keys.w)),speed=dt*185;
+if(path.length){let a=path[0];x=a.x-px;z=a.z-pz;if(Math.hypot(x,z)<=speed){px=a.x;pz=a.z;path.shift();if(!path.length&&goal>=0){let i=goal;goal=-1;interact(i)}return}}
+let n=Math.hypot(x,z);walking=n>.09;if(walking){x/=Math.max(n,1);z/=Math.max(n,1);step+=dt*13;face=z<-.8?0:x<-.1?-1:1;
+if(valid(px+x*speed,pz))px+=x*speed;if(valid(px,pz+z*speed))pz+=z*speed}}
+function frame(ms){
+let dt=Math.min(.04,(ms-last)/1000||.016);last=ms;T=ms/1000;let old=near();
+if(!dlg.open)move(dt);if(near()!==old)ui();
+let max=Math.max(0,480-W/(2*S)+38);
+X+=(clamp(px*.9,-max,max)-X)*Math.min(1,dt*6);Y+=(clamp((pz-330)*.32,-65,105)-Y)*Math.min(1,dt*6);
+c.setTransform(D,0,0,D,0,0);c.save();c.translate(W/2,H/2-365*S);c.scale(S,S);c.lineCap='round';room();
+for(let i=0;i<path.length;i+=3)o(...P(path[i].x,path[i].z),3,2,C);
+let objs=[[146,desk],[313,()=>table(1)],[313,()=>table(2)],[545,()=>bag(3)],[585,()=>bag(4)],[545,()=>bag(5)],[pz,nui]];
+objs.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());markers();c.restore();
+for(let q of spark){q.y+=q.v*dt;q.x+=Math.sin(T*4+q.k)*dt*35;c.save();c.translate(q.x,q.y);c.rotate(T*4+q.k);r(-3,-6,6,12,[G,'#e96d83','#72c4ac',C][q.k%4]);c.restore()}spark=spark.filter(q=>q.y<H+15);requestAnimationFrame(frame)}
+start();requestAnimationFrame(frame);
+</script></body></html>
